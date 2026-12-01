@@ -35,7 +35,7 @@ on: [pull_request, push]
 
 jobs:
   commitlint:
-    uses: geostyler/workflows/.github/workflows/commitlint.yml@v1.0.1
+    uses: geostyler/workflows/.github/workflows/commitlint.yml@v1.0.2
     with:
       config-file: .commitlintrc.cjs
 ```
@@ -51,7 +51,7 @@ on:
 
 jobs:
   discord-notification:
-    uses: geostyler/workflows/.github/workflows/notify-discord.yml@v1.0.1
+    uses: geostyler/workflows/.github/workflows/notify-discord.yml@v1.0.2
     with:
       message: ${{ github.event.repository.name }} [${{ github.event.release.tag_name }}](${{ github.event.release.html_url }}) has been released. 🚀
     secrets:
@@ -61,7 +61,9 @@ jobs:
 ### Example: release
 
 `release.yml` exposes the released `tag_name` and `release_url` as outputs, so a caller workflow can chain it with the
-Discord notification, matching the pattern already used in some of the geostyler repositories:
+Discord notification, matching the pattern already used in some of the geostyler repositories.
+The example below uses the release-method `action`. The default is `npx` and uses
+directly the action's `secrets.GH_TOKEN` and doesn't need `npm-token`.
 
 ```yaml
 # .github/workflows/release.yml in a consuming repository
@@ -79,7 +81,7 @@ permissions:
 
 jobs:
   release:
-    uses: geostyler/workflows/.github/workflows/release.yml@v1.0.1
+    uses: geostyler/workflows/.github/workflows/release.yml@v1.0.2
     with:
       package-manager: bun
       release-method: action
@@ -90,9 +92,9 @@ jobs:
   notify-discord:
     needs: release
     if: needs.release.outputs.tag_name != ''
-    uses: geostyler/workflows/.github/workflows/notify-discord.yml@v1.0.1
+    uses: geostyler/workflows/.github/workflows/notify-discord.yml@v1.0.2
     with:
-      message: ${{ github.event.repository.name }} [${{ needs.release.outputs.tag_name }}] has been released. 🚀
+      message: '${{ github.event.repository.name }} [${{ needs.release.outputs.tag_name }}](${{ github.event.repository.html_url }}/releases/tag/${{ needs.release.outputs.tag_name }}) has been released. 🚀'
     secrets:
       discord-webhook: ${{ secrets.DISCORD_WEBHOOK }}
 ```
@@ -115,7 +117,7 @@ permissions:
 
 jobs:
   close-issues:
-    uses: geostyler/workflows/.github/workflows/stale.yml@v1.0.1
+    uses: geostyler/workflows/.github/workflows/stale.yml@v1.0.2
 ```
 
 ### Example: on-pull-request
@@ -127,7 +129,7 @@ on: pull_request
 
 jobs:
   build:
-    uses: geostyler/workflows/.github/workflows/on-pull-request.yml@v1.0.1
+    uses: geostyler/workflows/.github/workflows/on-pull-request.yml@v1.0.2
     with:
       node-versions: '["22", "24"]'
       package-manager: bun
@@ -161,5 +163,5 @@ The examples above already include the necessary `permissions:` blocks.
 ## Versioning
 
 Consuming workflows should pin to a specific tag or commit SHA of this repository (e.g.
-`geostyler/workflows/.github/workflows/release.yml@v1.0.1`) instead of `@main`, to avoid unexpected
+`geostyler/workflows/.github/workflows/release.yml@v1.0.2`) instead of `@main`, to avoid unexpected
 breaking changes.
